@@ -65,4 +65,5 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
     // Nouveau : gestion directe par l'admin
     Route::post('/medicaments', [MedicamentController::class, 'store']);
     Route::post('/pharmacies', [AdminController::class, 'creerPharmacie']);
+    
 });

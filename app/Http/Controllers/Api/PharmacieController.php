@@ -84,17 +84,34 @@ class PharmacieController extends Controller
         return response()->json($pharmacie);
     }
 
+    /**
+     * Active ou désactive la garde.
+     *
+     * Seul "de_garde" est accepté depuis le client : les horodatages
+     * garde_debut / garde_fin sont toujours calculés côté serveur avec
+     * now(), pour éviter qu'un client envoie une date arbitraire et pour
+     * garantir que garde_fin est bien renseigné à la désactivation.
+     */
     public function toggleGarde(Request $request, Pharmacie $pharmacie)
     {
         $this->authorizeOwner($request, $pharmacie);
 
         $data = $request->validate([
             'de_garde' => 'required|boolean',
-            'garde_debut' => 'nullable|date',
-            'garde_fin' => 'nullable|date',
         ]);
 
-        $pharmacie->update($data);
+        if ($data['de_garde']) {
+            // Activation : on ouvre une nouvelle période de garde
+            $pharmacie->de_garde = true;
+            $pharmacie->garde_debut = now();
+            $pharmacie->garde_fin = null;
+        } else {
+            // Désactivation : on clôture la période en cours
+            $pharmacie->de_garde = false;
+            $pharmacie->garde_fin = now();
+        }
+
+        $pharmacie->save();
 
         return response()->json($pharmacie);
     }
